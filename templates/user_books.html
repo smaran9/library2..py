@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Books - Library</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .book-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .book-card:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .book-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .book-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .book-author {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .book-count {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #667eea;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .book-count.low {
+            background: #fed7d7;
+            color: #c92a2a;
+        }
+
+        .book-count.available {
+            background: #d3f9d8;
+            color: #2d9f67;
+        }
+
+        .book-count.unavailable {
+            background: #f3f3f3;
+            color: #999;
+        }
+
+        .btn-borrow {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-borrow:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-borrow:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .borrowed-card {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .borrowed-card.overdue {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .borrowed-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 20px;
+        }
+
+        .borrowed-left {
+            flex: 1;
+        }
+
+        .borrowed-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .borrowed-author {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .due-date {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .due-date.overdue {
+            color: #dc3545;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            min-width: 300px;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .search-filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .search-box button {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .search-box button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #555;
+            margin: 0;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .clear-filters {
+            padding: 8px 15px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .clear-filters:hover {
+            background: #ee5a52;
+        }
+
+        .results-info {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Browse Books</h1>
+            <div class="header-actions">
+                <a href="/dashboard" class="btn btn-back">← Back to Dashboard</a>
+            </div>
+        </header>
+
+        <div class="content">
+            <div class="alert" id="alert"></div>
+
+            <!-- Search and Filter Section -->
+            <div class="search-filter-section">
+                <form method="GET" id="searchForm">
+                    <div class="search-box">
+                        <input type="text" name="search" placeholder="Search by book title or author..."
+                            value="{{ search_query }}">
+                        <button type="submit">🔍 Search</button>
+                    </div>
+
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="availability">Availability:</label>
+                            <select name="availability" id="availability" onchange="this.form.submit()">
+                                <option value="all" {% if filter_availability=='all' %}selected{% endif %}>All Books
+                                </option>
+                                <option value="available" {% if filter_availability=='available' %}selected{% endif %}>✓
+                                    Available Only</option>
+                                <option value="unavailable" {% if filter_availability=='unavailable' %}selected{% endif
+                                    %}>✗ Out of Stock</option>
+                            </select>
+                        </div>
+                        {% if search_query or filter_availability != 'all' %}
+                        <a href="/user/books" class="clear-filters">Clear Filters</a>
+                        {% endif %}
+                    </div>
+
+                    {% if search_query %}
+                    <div class="results-info">
+                        🔎 Results for "<strong>{{ search_query }}</strong>" — Found {{ books|length }} book(s)
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="available">📖 Available Books</button>
+                <button class="tab-btn" data-tab="borrowed">⭐ My Borrowed Books</button>
+            </div>
+
+            <!-- Available Books Tab -->
+            <div id="available" class="tab-content active">
+                {% if books %}
+                <div class="books-grid">
+                    {% for book in books %}
+                    <div class="book-card">
+                        <div class="book-icon">📕</div>
+                        <div class="book-title">{{ book.title }}</div>
+                        <div class="book-author">by {{ book.author }}</div>
+
+                        {% if book.count > 0 %}
+                        {% if book.count > 5 %}
+                        <span class="book-count available">{{ book.count }} Available</span>
+                        {% else %}
+                        <span class="book-count low">Only {{ book.count }} Left</span>
+                        {% endif %}
+                        <button class="btn-borrow" data-book-id="{{ book.id }}"
+                            data-book-title="{{ book.title }}">Request to
+                            Borrow</button>
+                        {% else %}
+                        <span class="book-count unavailable">Out of Stock</span>
+                        <button class="btn-borrow" disabled>Not Available</button>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <h3>No books available</h3>
+                    <p>Check back later!</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Borrowed Books Tab -->
+            <div id="borrowed" class="tab-content">
+                {% if borrowed %}
+                <div>
+                    {% for b in borrowed %}
+                    {% set is_overdue = b.due_date and b.due_date < now %} <div
+                        class="borrowed-card {% if is_overdue %}overdue{% endif %}">
+                        <div class="borrowed-info">
+                            <div class="borrowed-left">
+                                <div class="borrowed-title">{{ b.title or 'Unknown Book' }}</div>
+                                <div class="borrowed-author">by {{ b.author or 'Unknown' }}</div>
+                                <div class="due-date {% if is_overdue %}overdue{% endif %}">
+                                    {% if is_overdue %}
+                                    🔴 OVERDUE - Due: {{ b.due_date.strftime('%Y-%m-%d') if b.due_date else 'N/A' }}
+                                    {% else %}
+                                    ✓ Due: {{ b.due_date.strftime('%Y-%m-%d') if b.due_date else 'N/A' }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <h3>No borrowed books</h3>
+                <p>Browse available books and request to borrow them!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Library Management System © 2025 | Enjoy reading!</p>
+    </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                const tab = this.getAttribute('data-tab');
+                switchTab(tab);
+            });
+        });
+
+        function switchTab(tab) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Deactivate all buttons
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tab).classList.add('active');
+
+            // Activate selected button
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+        }
+
+        // Borrow button functionality
+        document.querySelectorAll('.btn-borrow:not([disabled])').forEach(button => {
+            button.addEventListener('click', function () {
+                const bookId = this.getAttribute('data-book-id');
+                const bookTitle = this.getAttribute('data-book-title');
+                requestBorrow(bookId, bookTitle);
+            });
+        });
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = 'alert show alert-' + type;
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 3000);
+        }
+
+        function requestBorrow(bookId, title) {
+            if (confirm(`Request to borrow "${title}"?`)) {
+                fetch('/user/request-borrow', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ book_id: bookId })
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            showAlert(data.message, 'success');
+                        } else {
+                            showAlert('Error: ' + data.message, 'error');
+                        }
+                    })
+                    .catch(err => showAlert('Error submitting request', 'error'));
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borrow Requests - Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f6f8fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-approve {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-approve:hover:not(:disabled) {
+            background: #38a169;
+        }
+
+        .btn-reject {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-reject:hover:not(:disabled) {
+            background: #e53e3e;
+        }
+
+        .btn-sm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            min-width: 300px;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            background: #cbd5e0;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📬 Borrow Requests</h1>
+            <div class="header-right">
+                <a href="/admin" class="btn btn-back">← Back to Admin</a>
+            </div>
+        </header>
+
+        <div class="content">
+            <div class="alert" id="alert"></div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Pending Requests</h3>
+                    <div class="number">{{ pending_count }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Requests</h3>
+                    <div class="number">{{ requests|length }}</div>
+                </div>
+            </div>
+
+            {% if requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Book</th>
+                        <th>Requested</th>
+                        <th>Status</th>
+                        <th>Available</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in requests %}
+                    <tr>
+                        <td>#{{ r.id }}</td>
+                        <td>{{ r.username }}</td>
+                        <td>
+                            <strong>{{ r.book_title or 'Unknown' }}</strong><br>
+                            <small style="color: #999;">{{ r.book_author or 'N/A' }}</small>
+                        </td>
+                        <td style="font-size: 12px; color: #666;">{{ r.requested_at or 'N/A' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ r.status }}">
+                                {{ r.status | capitalize }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if r.status == 'pending' %}
+                            {% if r.available_count and r.available_count > 0 %}
+                            <span style="color: #2d9f67; font-weight: 600;">{{ r.available_count }} in stock</span>
+                            {% else %}
+                            <span style="color: #c92a2a; font-weight: 600;">Out of stock</span>
+                            {% endif %}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if r.status == 'pending' %}
+                            <div class="action-buttons">
+                                {% if r.available_count and r.available_count > 0 %}
+                                <button class="btn-sm btn-approve btn-approve-action" data-request-id="{{ r.id }}"
+                                    data-book-id="{{ r.book_id }}" data-username="{{ r.username }}">Approve</button>
+                                {% else %}
+                                <button class="btn-sm btn-approve" disabled>Out of Stock</button>
+                                {% endif %}
+                                <button class="btn-sm btn-reject btn-reject-action"
+                                    data-request-id="{{ r.id }}">Reject</button>
+                            </div>
+                            {% else %}
+                            <small style="color: #999;">{{ r.status | capitalize }}</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <h3>No borrow requests</h3>
+                <p>Requests will appear here when users submit them.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            <p>Library Management System © 2025</p>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div id="rejectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Reject Borrow Request</div>
+            <div class="form-group">
+                <label for="rejectReason">Reason (optional):</label>
+                <textarea id="rejectReason"
+                    placeholder="e.g., Book not available, user has overdue items..."></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-sm btn-cancel" id="btnCancelReject">Cancel</button>
+                <button class="btn btn-sm btn-reject" id="btnConfirmReject">Reject Request</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRejectId = null;
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = 'alert show alert-' + type;
+            setTimeout(() => alert.classList.remove('show'), 3000);
+        }
+
+        function approveBorrow(requestId, bookId, username) {
+            if (confirm(`Approve borrow request from ${username}?`)) {
+                fetch('/admin/approve-borrow-request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ request_id: requestId, book_id: bookId, username: username })
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            showAlert(data.message, 'success');
+                            setTimeout(() => location.reload(), 1200);
+                        } else {
+                            showAlert('Error: ' + data.message, 'error');
+                        }
+                    })
+                    .catch(err => showAlert('Error approving request', 'error'));
+            }
+        }
+
+        function openRejectModal(requestId) {
+            currentRejectId = requestId;
+            document.getElementById('rejectModal').classList.add('active');
+        }
+
+        function closeRejectModal() {
+            document.getElementById('rejectModal').classList.remove('active');
+            document.getElementById('rejectReason').value = '';
+            currentRejectId = null;
+        }
+
+        function confirmReject() {
+            const reason = document.getElementById('rejectReason').value;
+            if (!currentRejectId) return;
+
+            fetch('/admin/reject-borrow-request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ request_id: currentRejectId, reason: reason })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert(data.message, 'success');
+                        closeRejectModal();
+                        setTimeout(() => location.reload(), 1200);
+                    } else {
+                        showAlert('Error: ' + data.message, 'error');
+                    }
+                })
+                .catch(err => showAlert('Error rejecting request', 'error'));
+        }
+
+        // Approve button event listeners
+        document.querySelectorAll('.btn-approve-action').forEach(button => {
+            button.addEventListener('click', function () {
+                const requestId = this.getAttribute('data-request-id');
+                const bookId = this.getAttribute('data-book-id');
+                const username = this.getAttribute('data-username');
+                approveBorrow(requestId, bookId, username);
+            });
+        });
+
+        // Reject button event listeners
+        document.querySelectorAll('.btn-reject-action').forEach(button => {
+            button.addEventListener('click', function () {
+                const requestId = this.getAttribute('data-request-id');
+                openRejectModal(requestId);
+            });
+        });
+
+        // Modal buttons
+        document.getElementById('btnCancelReject').addEventListener('click', closeRejectModal);
+        document.getElementById('btnConfirmReject').addEventListener('click', confirmReject);
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function (event) {
+            const modal = document.getElementById('rejectModal');
+            if (event.target === modal) {
+                closeRejectModal();
+            }
+        });
+    </script>
+</body>
+
+</html>
